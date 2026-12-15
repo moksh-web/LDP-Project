@@ -1,315 +1,312 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
 
-#define TOTAL_ROUNDS 5
-#define CHOICE_ROCK 1
-#define CHOICE_PAPER 2
-#define CHOICE_SCISSORS 3
+void clearScreen(void)
+{
+    printf("\033[2J\033[H");
+}
 
-#define RESULT_DRAW 0
-#define RESULT_PLAYER_WIN 1
-#define RESULT_COMPUTER_WIN 2
+void waitForEnter(void)
+{
+    char enterKey;
 
-static int lastPlayerScore = 0;
-static int lastComputerScore = 0;
-static int hasCompletedGame = 0;
+    /* Consume the newline left by scanf, then wait for the user's Enter. */
+    scanf("%c", &enterKey);
+    scanf("%c", &enterKey);
+}
 
-void displayWelcome(void);
-void displayMenu(void);
-void displayRules(void);
-int getComputerChoice(void);
-void displayChoice(int choice);
-int findWinner(int playerChoice, int computerChoice);
-int getNumberInRange(const char prompt[], int minimum, int maximum);
-void displayScore(int playerScore, int computerScore);
-void displayHistory(const int playerChoices[], const int computerChoices[],
-                    const int results[]);
-int playGame(const char playerName[]);
-void discardRestOfLine(void);
+void showRules(void)
+{
+    clearScreen();
+    printf("============================================================\n");
+    printf("                       GAME RULES\n");
+    printf("============================================================\n");
+    printf("  1. Rock defeats Scissors.\n");
+    printf("  2. Scissors defeats Paper.\n");
+    printf("  3. Paper defeats Rock.\n");
+    printf("  4. Matching choices make a draw.\n");
+    printf("  5. A round win earns one point; a draw earns no points.\n");
+    printf("  6. The match has five rounds.\n");
+    printf("  7. Choices: 1 = Rock, 2 = Paper, 3 = Scissors.\n");
+    printf("============================================================\n");
+    printf("\nPress Enter to return to the main menu.");
+    waitForEnter();
+}
 
 int main(void)
 {
-    char playerName[50];
+    char player1Name[30];
+    char player2Name[30];
+    char playAgain;
+    int player1Choices[5];
+    int player2Choices[5];
+    int roundWinners[5];
     int menuChoice;
-    int replayChoice;
-
-    displayWelcome();
-    printf("Enter your name: ");
-
-    if (scanf("%49s", playerName) != 1) {
-        printf("\nNo name was entered. Goodbye!\n");
-        return 0;
-    }
-    discardRestOfLine();
-
-    srand((unsigned int)time(NULL));
-
-    printf("\nWelcome, %s! Let's play.\n", playerName);
-
-    while (1) {
-        displayMenu();
-        menuChoice = getNumberInRange("Enter your choice: ", 1, 4);
-
-        if (menuChoice == -1) {
-            printf("\nInput ended. Goodbye, %s!\n", playerName);
-            break;
-        }
-
-        if (menuChoice == 1) {
-            do {
-                if (!playGame(playerName)) {
-                    printf("\nInput ended. Goodbye, %s!\n", playerName);
-                    return 0;
-                }
-
-                replayChoice = getNumberInRange(
-                    "\nDo you want to play again?\n1. Yes\n2. No\nEnter your choice: ",
-                    1, 2);
-
-                if (replayChoice == -1) {
-                    printf("\nInput ended. Goodbye, %s!\n", playerName);
-                    return 0;
-                }
-
-                if (replayChoice == 1) {
-                    printf("\nStarting another game...\n");
-                }
-            } while (replayChoice == 1);
-        } else if (menuChoice == 2) {
-            displayRules();
-        } else if (menuChoice == 3) {
-            if (hasCompletedGame) {
-                displayScore(lastPlayerScore, lastComputerScore);
-            } else {
-                printf("\nNo completed game yet. Start a game to see your score.\n");
-            }
-        } else {
-            printf("\nThanks for playing, %s. Goodbye!\n", playerName);
-            break;
-        }
-    }
-
-    return 0;
-}
-
-void displayWelcome(void)
-{
-    printf("============================================\n");
-    printf("       ROCK PAPER SCISSORS\n");
-    printf("============================================\n");
-    printf("       __      __\n");
-    printf("      /  \\    /  \\       PLAYER VS COMPUTER\n");
-    printf("     |    |  |    |\n");
-    printf("      \\__/    \\__/\n");
-    printf("============================================\n");
-    printf("Welcome to the Best of 5 challenge!\n\n");
-}
-
-void displayMenu(void)
-{
-    printf("\n============================================\n");
-    printf("                  MAIN MENU\n");
-    printf("============================================\n");
-    printf("1. Start Game\n");
-    printf("2. View Rules\n");
-    printf("3. View Score\n");
-    printf("4. Exit\n");
-    printf("============================================\n");
-}
-
-void displayRules(void)
-{
-    printf("\n============================================\n");
-    printf("                    RULES\n");
-    printf("============================================\n");
-    printf("Rock beats Scissors.\n");
-    printf("Scissors beats Paper.\n");
-    printf("Paper beats Rock.\n");
-    printf("The same choices result in a draw.\n");
-    printf("A game has exactly five rounds.\n");
-    printf("Each round win earns one point; draws earn no points.\n");
-    printf("The player with more points after five rounds wins.\n");
-    printf("============================================\n");
-}
-
-int getComputerChoice(void)
-{
-    return rand() % 3 + 1;
-}
-
-void displayChoice(int choice)
-{
-    if (choice == CHOICE_ROCK) {
-        printf("ROCK");
-    } else if (choice == CHOICE_PAPER) {
-        printf("PAPER");
-    } else {
-        printf("SCISSORS");
-    }
-}
-
-int findWinner(int playerChoice, int computerChoice)
-{
-    if (playerChoice == computerChoice) {
-        return RESULT_DRAW;
-    }
-
-    if ((playerChoice == CHOICE_ROCK &&
-         computerChoice == CHOICE_SCISSORS) ||
-        (playerChoice == CHOICE_SCISSORS &&
-         computerChoice == CHOICE_PAPER) ||
-        (playerChoice == CHOICE_PAPER &&
-         computerChoice == CHOICE_ROCK)) {
-        return RESULT_PLAYER_WIN;
-    }
-
-    return RESULT_COMPUTER_WIN;
-}
-
-int getNumberInRange(const char prompt[], int minimum, int maximum)
-{
-    int number;
-    int inputStatus;
-
-    while (1) {
-        printf("%s", prompt);
-        inputStatus = scanf("%d", &number);
-
-        if (inputStatus == EOF) {
-            return -1;
-        }
-
-        if (inputStatus != 1) {
-            printf("Please enter a whole number.\n");
-            discardRestOfLine();
-            continue;
-        }
-
-        discardRestOfLine();
-
-        if (number >= minimum && number <= maximum) {
-            return number;
-        }
-
-        printf("Please enter a number from %d to %d.\n", minimum, maximum);
-    }
-}
-
-void discardRestOfLine(void)
-{
-    int character;
-
-    while ((character = getchar()) != '\n' && character != EOF) {
-        /* Discard extra characters on the current input line. */
-    }
-}
-
-void displayScore(int playerScore, int computerScore)
-{
-    printf("\n============================================\n");
-    printf("                 FINAL SCORE\n");
-    printf("============================================\n");
-    printf("Player   : %d\n", playerScore);
-    printf("Computer : %d\n", computerScore);
-
-    if (playerScore > computerScore) {
-        printf("\nYOU WON! Great game!\n");
-    } else if (computerScore > playerScore) {
-        printf("\nCOMPUTER WON. Better luck next time!\n");
-    } else {
-        printf("\nTHE GAME IS A DRAW!\n");
-    }
-    printf("============================================\n");
-}
-
-void displayHistory(const int playerChoices[], const int computerChoices[],
-                    const int results[])
-{
     int round;
+    int choice;
+    int player1Score;
+    int player2Score;
+    int drawCount;
+    int matchNumber;
+    int lastPlayer1Score;
+    int lastPlayer2Score;
+    int lastDrawCount;
+    int hasPreviousMatch;
+    int i;
 
-    printf("\n============================================\n");
-    printf("                 ROUND HISTORY\n");
-    printf("============================================\n");
-    printf("%-8s %-12s %-12s %s\n",
-           "ROUND", "PLAYER", "COMPUTER", "RESULT");
-    printf("--------------------------------------------\n");
+    matchNumber = 0;
+    lastPlayer1Score = 0;
+    lastPlayer2Score = 0;
+    lastDrawCount = 0;
+    hasPreviousMatch = 0;
 
-    for (round = 0; round < TOTAL_ROUNDS; round++) {
-        printf("%-8d ", round + 1);
-        displayChoice(playerChoices[round]);
-        printf("%*s", playerChoices[round] == CHOICE_SCISSORS ? 4 : 8, "");
-        displayChoice(computerChoices[round]);
-        printf("%*s", computerChoices[round] == CHOICE_SCISSORS ? 4 : 8, "");
+    clearScreen();
+    printf("============================================================\n");
+    printf("        ____  _____  ____ _  __   ____  _____ ____\n");
+    printf("       |  _ \\| ____|/ ___| |/ /  |  _ \\| ____/ ___|\n");
+    printf("       | |_) |  _| | |   | ' /   | |_) |  _| \\___ \\\n");
+    printf("       |  _ <| |___| |___| . \\   |  __/| |___ ___) |\n");
+    printf("       |_| \\_\\_____|\\____|_|\\_\\  |_|   |_____|____/\n");
+    printf("============================================================\n");
+    printf("             TWO-PLAYER PASS-AND-PLAY GAME\n");
+    printf("============================================================\n\n");
+    printf("Enter Player 1 name (one word, up to 29 characters): ");
+    scanf("%29s", player1Name);
+    printf("Enter Player 2 name (one word, up to 29 characters): ");
+    scanf("%29s", player2Name);
 
-        if (results[round] == RESULT_PLAYER_WIN) {
-            printf("You won\n");
-        } else if (results[round] == RESULT_COMPUTER_WIN) {
-            printf("Computer won\n");
-        } else {
-            printf("Draw\n");
+    while (1)
+    {
+        clearScreen();
+        printf("============================================================\n");
+        printf("                     MAIN MENU\n");
+        printf("============================================================\n");
+        printf("  1. Start Game\n");
+        printf("  2. View Rules\n");
+        printf("  3. View Previous Scores\n");
+        printf("  4. Exit\n");
+        printf("------------------------------------------------------------\n");
+        printf("Enter your choice: ");
+        scanf("%d", &menuChoice);
+
+        switch (menuChoice)
+        {
+            case 1:
+                playAgain = 'y';
+
+                while (playAgain == 'y' || playAgain == 'Y')
+                {
+                    player1Score = 0;
+                    player2Score = 0;
+                    drawCount = 0;
+                    matchNumber = matchNumber + 1;
+
+                    for (round = 0; round < 5; round = round + 1)
+                    {
+                        clearScreen();
+                        printf("============================================================\n");
+                        printf("                         ROUND %d\n", round + 1);
+                        printf("============================================================\n");
+                        printf("\nPLAYER 1: %s\n", player1Name);
+                        printf("  1. ROCK\n");
+                        printf("  2. PAPER\n");
+                        printf("  3. SCISSORS\n");
+                        printf("Enter your choice: ");
+
+                        do
+                        {
+                            scanf("%d", &choice);
+                            if (choice < 1 || choice > 3)
+                            {
+                                printf("Invalid choice. Enter 1, 2, or 3: ");
+                            }
+                        }
+                        while (choice < 1 || choice > 3);
+
+                        player1Choices[round] = choice;
+
+                        clearScreen();
+                        printf("============================================================\n");
+                        printf("                 PASS-AND-PLAY PRIVACY\n");
+                        printf("============================================================\n");
+                        printf("\nPlease pass the device to Player 2.\n");
+                        printf("Press Enter when Player 2 is ready.");
+                        waitForEnter();
+
+                        clearScreen();
+                        printf("============================================================\n");
+                        printf("                         ROUND %d\n", round + 1);
+                        printf("============================================================\n");
+                        printf("\nPLAYER 2: %s\n", player2Name);
+                        printf("  1. ROCK\n");
+                        printf("  2. PAPER\n");
+                        printf("  3. SCISSORS\n");
+                        printf("Enter your choice: ");
+
+                        do
+                        {
+                            scanf("%d", &choice);
+                            if (choice < 1 || choice > 3)
+                            {
+                                printf("Invalid choice. Enter 1, 2, or 3: ");
+                            }
+                        }
+                        while (choice < 1 || choice > 3);
+
+                        player2Choices[round] = choice;
+                        clearScreen();
+
+                        printf("============================================================\n");
+                        printf("                 ROUND %d - RESULT\n", round + 1);
+                        printf("============================================================\n");
+                        printf("\n%s chose: ", player1Name);
+                        switch (player1Choices[round])
+                        {
+                            case 1:
+                                printf("ROCK\n");
+                                break;
+                            case 2:
+                                printf("PAPER\n");
+                                break;
+                            case 3:
+                                printf("SCISSORS\n");
+                                break;
+                        }
+
+                        printf("%s chose: ", player2Name);
+                        switch (player2Choices[round])
+                        {
+                            case 1:
+                                printf("ROCK\n");
+                                break;
+                            case 2:
+                                printf("PAPER\n");
+                                break;
+                            case 3:
+                                printf("SCISSORS\n");
+                                break;
+                        }
+
+                        if (player1Choices[round] == player2Choices[round])
+                        {
+                            roundWinners[round] = 0;
+                            drawCount = drawCount + 1;
+                            printf("\nResult: This round is a DRAW.\n");
+                        }
+                        else if ((player1Choices[round] == 1 &&
+                                  player2Choices[round] == 3) ||
+                                 (player1Choices[round] == 2 &&
+                                  player2Choices[round] == 1) ||
+                                 (player1Choices[round] == 3 &&
+                                  player2Choices[round] == 2))
+                        {
+                            roundWinners[round] = 1;
+                            player1Score = player1Score + 1;
+                            printf("\nResult: %s wins this round.\n", player1Name);
+                        }
+                        else
+                        {
+                            roundWinners[round] = 2;
+                            player2Score = player2Score + 1;
+                            printf("\nResult: %s wins this round.\n", player2Name);
+                        }
+
+                        printf("\nCurrent score: %s %d  -  %s %d\n",
+                               player1Name, player1Score,
+                               player2Name, player2Score);
+                        if (round < 4)
+                        {
+                            printf("\nPress Enter to continue to the next round.");
+                            waitForEnter();
+                        }
+                    }
+
+                    printf("\n============================================================\n");
+                    printf("                    FINAL SCOREBOARD\n");
+                    printf("============================================================\n");
+                    printf("Total rounds : 5\n");
+                    printf("%-12s : %d\n", player1Name, player1Score);
+                    printf("%-12s : %d\n", player2Name, player2Score);
+                    printf("Draws        : %d\n", drawCount);
+                    printf("------------------------------------------------------------\n");
+
+                    if (player1Score > player2Score)
+                    {
+                        printf("MATCH WINNER: %s\n", player1Name);
+                    }
+                    else if (player2Score > player1Score)
+                    {
+                        printf("MATCH WINNER: %s\n", player2Name);
+                    }
+                    else
+                    {
+                        printf("MATCH RESULT: THE MATCH IS A DRAW.\n");
+                    }
+
+                    lastPlayer1Score = player1Score;
+                    lastPlayer2Score = player2Score;
+                    lastDrawCount = drawCount;
+                    hasPreviousMatch = 1;
+
+                    printf("============================================================\n");
+                    printf("\nPlay another five-round match? (y/n): ");
+                    scanf(" %c", &playAgain);
+                }
+                break;
+
+            case 2:
+                showRules();
+                break;
+
+            case 3:
+                clearScreen();
+                printf("============================================================\n");
+                printf("               PREVIOUS MATCH SCORE\n");
+                printf("============================================================\n");
+                if (hasPreviousMatch == 0)
+                {
+                    printf("\nNo completed match is available yet.\n");
+                }
+                else
+                {
+                    printf("\nMatch number: %d\n", matchNumber);
+                    printf("Total rounds: 5\n");
+                    printf("%s: %d points\n", player1Name, lastPlayer1Score);
+                    printf("%s: %d points\n", player2Name, lastPlayer2Score);
+                    printf("Draws: %d\n", lastDrawCount);
+                    printf("\nRound history:\n");
+                    for (i = 0; i < 5; i = i + 1)
+                    {
+                        printf("  Round %d: ", i + 1);
+                        if (roundWinners[i] == 0)
+                        {
+                            printf("Draw\n");
+                        }
+                        else if (roundWinners[i] == 1)
+                        {
+                            printf("%s won\n", player1Name);
+                        }
+                        else
+                        {
+                            printf("%s won\n", player2Name);
+                        }
+                    }
+                }
+                printf("============================================================\n");
+                printf("\nPress Enter to return to the main menu.");
+                waitForEnter();
+                break;
+
+            case 4:
+                clearScreen();
+                printf("============================================================\n");
+                printf("Thank you for playing, %s and %s!\n", player1Name, player2Name);
+                printf("============================================================\n");
+                return 0;
+
+            default:
+                printf("\nInvalid menu choice. Enter a number from 1 to 4.\n");
+                printf("Press Enter to return to the menu.");
+                waitForEnter();
         }
     }
-    printf("============================================\n");
-}
-
-int playGame(const char playerName[])
-{
-    int playerChoices[TOTAL_ROUNDS];
-    int computerChoices[TOTAL_ROUNDS];
-    int results[TOTAL_ROUNDS];
-    int playerScore = 0;
-    int computerScore = 0;
-    int round;
-    int playerChoice;
-
-    printf("\n============================================\n");
-    printf("               NEW BEST OF 5 GAME\n");
-    printf("============================================\n");
-
-    for (round = 0; round < TOTAL_ROUNDS; round++) {
-        printf("\n--- ROUND %d OF %d ---\n", round + 1, TOTAL_ROUNDS);
-        printf("1. Rock\n");
-        printf("2. Paper\n");
-        printf("3. Scissors\n");
-
-        playerChoice = getNumberInRange("Enter your choice: ", 1, 3);
-        if (playerChoice == -1) {
-            return 0;
-        }
-
-        playerChoices[round] = playerChoice;
-        computerChoices[round] = getComputerChoice();
-        results[round] = findWinner(playerChoices[round],
-                                    computerChoices[round]);
-
-        printf("\n               ROUND RESULT\n");
-        printf("--------------------------------------------\n");
-        printf("%s chose      : ", playerName);
-        displayChoice(playerChoices[round]);
-        printf("\nComputer chose : ");
-        displayChoice(computerChoices[round]);
-        printf("\n");
-
-        if (results[round] == RESULT_PLAYER_WIN) {
-            playerScore++;
-            printf("\nRESULT: YOU WON!\n");
-        } else if (results[round] == RESULT_COMPUTER_WIN) {
-            computerScore++;
-            printf("\nRESULT: COMPUTER WON!\n");
-        } else {
-            printf("\nRESULT: IT'S A DRAW!\n");
-        }
-
-        printf("Current score: %s %d - Computer %d\n",
-               playerName, playerScore, computerScore);
-        printf("--------------------------------------------\n");
-    }
-
-    displayScore(playerScore, computerScore);
-    displayHistory(playerChoices, computerChoices, results);
-    lastPlayerScore = playerScore;
-    lastComputerScore = computerScore;
-    hasCompletedGame = 1;
-    return 1;
 }
