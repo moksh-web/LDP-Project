@@ -1,284 +1,265 @@
-# Rock Paper Scissors - C Console Game
+# Rock Paper Scissors — C Pass-and-Play
 
-A beginner-friendly, single-file Rock Paper Scissors game written in standard C. Play five rounds against the computer, review the round history, and replay from the menu.
+A beginner-friendly, two-player Rock Paper Scissors terminal game made for a first-year B.Tech C programming project. Both players use the same device. Player 1's choice is cleared from the visible screen before Player 2 takes their turn.
 
 ## Features
 
-- Player-versus-computer gameplay with a randomly generated computer choice.
-- Best of five: each game always contains five rounds.
-- One point for a round win; a draw gives neither player a point.
-- Input validation for menu items, round choices, and replay options.
-- Final score, winner announcement, and a five-round history table.
-- Welcome screen, rules, main menu, and replay option.
-- Uses only standard C library headers: `stdio.h`, `stdlib.h`, and `time.h`.
+- Two human players; there is no computer opponent.
+- Welcome screen, player names, menu, rules, and formatted result screens.
+- Five rounds per match and replay support.
+- Choice validation for numeric values outside `1` to `3`.
+- One point for a round win and zero points for a draw.
+- Round history stored in three one-dimensional arrays.
+- Previous Scores displays the latest completed match and its round winners.
+- Visible-screen clearing uses ANSI escape sequences printed with `printf()`.
 
-## Project files
+## Files
 
-```text
-rock-paper-scissors/
-|-- main.c
-`-- README.md
-```
+- `main.c` — complete source code.
 
-## Compile and run
+## Requirements and limitations
 
-### GCC on Linux or macOS
+- Compile with a C compiler such as GCC.
+- Enter names as one word, up to 29 characters. For example, enter `Moksh`, not `Moksh Kumar`.
+- When asked for a choice or menu option, enter a number. The game re-prompts for numeric choices outside the allowed range. Text where a number is expected is not supported by this syllabus-limited input version.
+- The game keeps the latest match's scores and round-winner history in memory. It does not write files, so information is lost when the program exits.
+- ANSI screen clearing works in terminals that support ANSI escape sequences. If the terminal does not support ANSI, the escape codes may be shown as text.
+- Clearing the visible screen is **not secure erasure**. A person may be able to retrieve earlier input by scrolling through terminal history or using terminal logging. This is a friendly pass-and-play privacy measure, not cryptographic privacy.
+
+## Compile and run with GCC
+
+Open a terminal in the folder containing `main.c`.
+
+### Linux or macOS
 
 ```sh
-gcc -std=c99 -Wall -Wextra -pedantic main.c -o rock_paper_scissors
-./rock_paper_scissors
+gcc -std=c99 -Wall -Wextra -pedantic main.c -o rps
+./rps
 ```
 
-### GCC on Windows
-
-Open Command Prompt, PowerShell, or the VS Code terminal in the folder containing `main.c`:
+### Windows (MinGW GCC)
 
 ```powershell
-gcc -std=c99 -Wall -Wextra -pedantic main.c -o rock_paper_scissors.exe
-.\rock_paper_scissors.exe
+gcc -std=c99 -Wall -Wextra -pedantic main.c -o rps.exe
+.\rps.exe
 ```
 
-If `gcc` is not recognized, install a C compiler such as MinGW-w64 and add its `bin` folder to `PATH`.
-
-### Code::Blocks
-
-Create a Console Application project in C, add `main.c`, then build and run. Ensure the project language is C, not C++.
-
-### VS Code
-
-Install a C compiler and the C/C++ extension, open this folder, and run the compile commands above in the integrated terminal. The extension provides editing support; the compiler builds the program.
+The Windows Terminal and recent Windows console hosts generally support ANSI escape sequences. If screen clearing does not work in a particular terminal, use a terminal with ANSI support.
 
 ## How to play
 
-1. Start the program and enter your name (one word).
-2. Select **Start Game** from the main menu.
-3. Enter `1` for Rock, `2` for Paper, or `3` for Scissors in each round.
-4. After five rounds, check the final score and history.
-5. Choose whether to play another game. Choosing no returns to the main menu; choose **View Score** to see the last completed game's score, or Exit to close the program.
+1. Start the program and enter both player names.
+2. Select **Start Game** from the menu.
+3. Player 1 enters `1` (Rock), `2` (Paper), or `3` (Scissors).
+4. The visible terminal is cleared. Pass the device to Player 2 and press Enter when ready.
+5. Player 2 enters a choice. The game then reveals both choices and the round result.
+6. Play all five rounds. The final screen shows the match score and winner (or a match draw).
+7. Type `y` to play another match, or `n` to return to the menu. Choose **View Previous Scores** to see the latest completed match.
 
-Rules:
+## Syllabus mapping
 
-- Rock beats Scissors.
-- Scissors beats Paper.
-- Paper beats Rock.
-- Identical choices are a draw.
-
-## Code walkthrough
-
-### Headers and constants
-
-`stdio.h` supplies console input/output functions, `stdlib.h` supplies `rand()` and `srand()`, and `time.h` supplies `time()`. The `#define` constants give names to the five-round limit, the three choices, and the three possible results. This avoids scattering unexplained numeric values throughout the program.
-
-### `main()`
-
-`main()` displays the welcome screen, reads the player's name, seeds the random-number generator once, and controls the repeating main-menu loop. It sends the player to the game, rules, score information, or exit path. The most recently completed game's scores are kept in two file-scope variables so the menu's **View Score** option can display them. If input ends (for example, end-of-file is sent to the program), it exits cleanly.
-
-### Screen and rules functions
-
-- `displayWelcome()` prints the title and ASCII welcome art.
-- `displayMenu()` prints the four main-menu options.
-- `displayRules()` explains how choices and points work.
-
-These `void` functions display information and do not need to return a value.
-
-### Input and random-choice functions
-
-- `getNumberInRange(prompt, minimum, maximum)` repeatedly reads an integer until it is in range. It reports non-numeric and out-of-range input instead of allowing an invalid choice into the game. It returns `-1` if input has ended.
-- `discardRestOfLine()` consumes extra characters up to the end of the current input line. This prevents leftover input from being mistaken for the next answer.
-- `getComputerChoice()` returns a number from 1 through 3 using `rand() % 3 + 1`.
-
-`srand((unsigned int)time(NULL))` is called once in `main()`. The current time changes the random-number sequence between program runs. Calling `srand()` before every round is avoided because nearby time values could produce repeated sequences.
-
-### Choice and winner functions
-
-- `displayChoice(choice)` prints the name of the selected move.
-- `findWinner(playerChoice, computerChoice)` compares the two choices and returns a result code: draw, player win, or computer win.
-
-The draw is checked first. Then the three winning combinations for the player are checked. If neither condition applies, the computer has won.
-
-### Game, score, and history functions
-
-- `playGame(playerName)` runs exactly five rounds. Three one-dimensional arrays store the player's choices, computer's choices, and each round's result. The function increments scores for wins, prints each round, then displays the final score and history. It returns `0` only if input ends before the game is complete.
-- `displayScore(playerScore, computerScore)` prints both totals and announces the overall result.
-- `displayHistory(playerChoices, computerChoices, results)` loops over the arrays and prints a row for each of the five rounds.
-
-The scores being counted during a game are local to `playGame()`, so every replay starts at zero rather than carrying points from the previous game. When a game is complete, its totals are copied to the saved last-game scores for the menu.
-
-## Functions used
-
-| Function | Kind | Purpose |
-|---|---|---|
-| `main()` | User-defined / program entry point | Controls setup, menu navigation, replay, and exit. |
-| `printf()` | Standard library | Displays prompts, headings, choices, scores, and results. |
-| `scanf()` | Standard library | Reads the player's name and numeric choices. |
-| `getchar()` | Standard library | Reads and discards leftover input characters. |
-| `rand()` | Standard library | Produces a pseudo-random number for the computer's choice. |
-| `srand()` | Standard library | Seeds the pseudo-random number generator. |
-| `time()` | Standard library | Provides a changing seed value based on the current time. |
-| `displayWelcome()` | User-defined | Prints the welcome screen. |
-| `displayMenu()` | User-defined | Prints the main menu. |
-| `displayRules()` | User-defined | Prints the game rules. |
-| `getComputerChoice()` | User-defined | Selects the computer's move. |
-| `displayChoice()` | User-defined | Converts a choice number into readable text. |
-| `findWinner()` | User-defined | Determines the outcome of one round. |
-| `getNumberInRange()` | User-defined | Validates numeric input within a requested range. |
-| `discardRestOfLine()` | User-defined | Clears unused characters on an input line. |
-| `playGame()` | User-defined | Runs the rounds, stores history, and updates scores. |
-| `displayScore()` | User-defined | Prints the final score and overall result. |
-| `displayHistory()` | User-defined | Prints the round-by-round results table. |
-
-## C concepts used
-
-| C concept | Application in this game |
+| Syllabus topic | Use in this project |
 |---|---|
-| `printf()` and `scanf()` | Display the interface and read the name and choices. |
-| Arithmetic operators | `rand() % 3 + 1` maps a random value to choices 1-3; `round + 1` displays round numbers; `score++` awards a point. |
-| One-dimensional arrays | Keep the five player choices, five computer choices, and five outcomes until the history is printed. |
-| Strings (character arrays) | Store the player's name and pass text such as prompts to functions. |
-| Conditional statements | Validate input, determine round winners, choose score messages, and navigate the menu. |
-| Loops | Repeat menu interaction, retry invalid input, run five rounds, and print history rows. |
-| User-defined functions | Separate display, input validation, winner determination, scoring, and game logic into understandable tasks. |
-| Pseudo-random numbers | Select the computer's choice with `rand()`, initialized by `srand()` and `time()`. |
+| `printf()` and `scanf()` | All prompts, menus, input, and formatted output |
+| Arithmetic operations | Incrementing rounds, points, draws, and match count |
+| One-dimensional arrays | Five rounds of both players' choices and each round's winner |
+| Strings / character arrays | Player names and replay input |
+| `if-else` | Choice validation, round winner, and final match winner |
+| `switch-case` | Main menu and converting numeric choices into displayed names |
+| Basic loops | Menu loop, five-round loop, validation loop, and replay loop |
 
-The program deliberately does not use unrelated syllabus topics such as matrices, prime numbers, Fibonacci sequences, or recursion.
+The project intentionally does not force in prime numbers, Fibonacci, swapping, time conversion, recursion, patterns, or two-dimensional arrays. Those topics are not needed for this game.
 
-## Sample output
+## Program walkthrough
 
-Computer choices are random, so your output will differ. A shortened example:
+### 1. Header and helper functions
+
+`#include <stdio.h>` supplies the required `printf()` and `scanf()` functions. No other header or library function is used.
+
+`clearScreen()` prints the ANSI “clear screen” and “move cursor to top-left” sequences. It does not call `system()`.
+
+`waitForEnter()` reads the newline left in the input stream by the preceding `scanf()`, then waits for the user's Enter key. It uses only `scanf()` and a `char`.
+
+`showRules()` clears the visible screen, prints the rules, and waits before returning to the menu. These small user-defined functions group repeated display behavior into understandable sections.
+
+### 2. Names and menu
+
+The two name arrays hold the players' names. The format width in `scanf("%29s", ...)` limits each name to 29 characters, leaving room for the string-ending character in the 30-character array. `%s` reads one word, so names cannot include spaces.
+
+The `while (1)` loop keeps showing the main menu. `switch (menuChoice)` selects Start Game, View Rules, Previous Scores, or Exit. The `default` case handles a menu number outside the listed options.
+
+### 3. Five-round match and privacy
+
+The replay loop resets both scores and the draw count for each new match. The `for` loop runs with round indexes `0` through `4`, which are the five valid positions in each history array.
+
+For each round:
+
+1. Player 1 enters a number. A `do-while` loop repeats until it is in the range `1` to `3`.
+2. That choice is copied into `player1Choices[round]`.
+3. `clearScreen()` clears the visible terminal; the program does not print Player 1's choice on the handoff screen.
+4. Player 2 receives the device and presses Enter. The game then asks Player 2 to enter a choice.
+5. The second choice is stored in `player2Choices[round]`. Only after both choices are recorded does the game clear the screen and reveal both selections.
+
+The choices remain in the program's memory, but the second player does not see Player 1's selection on the active screen. This cannot prevent someone from retrieving input by scrolling through terminal history.
+
+### 4. Round winner logic
+
+Both choices use the same numeric coding: `1` means Rock, `2` means Paper, and `3` means Scissors.
+
+- If the values are equal, the round is a draw and `roundWinners[round]` is set to `0`.
+- Player 1 wins if the pair is Rock/Scissors, Paper/Rock, or Scissors/Paper. The winner entry is set to `1`.
+- Otherwise, Player 2 wins and the winner entry is set to `2`.
+
+Because each choice has already been validated, these cases cover all possible pairs.
+
+### 5. Scoring and final result
+
+A round win adds one to that player's score. A draw increments `drawCount` and adds no points. At the end of five rounds, an `if-else` comparison of the two scores decides the match winner. Equal scores mean that the whole match is a draw.
+
+### 6. Round history arrays
+
+Each array has five integer positions, one per round:
+
+| Array | Stored value at index `round` |
+|---|---|
+| `player1Choices[round]` | Player 1's choice (`1`, `2`, or `3`) |
+| `player2Choices[round]` | Player 2's choice (`1`, `2`, or `3`) |
+| `roundWinners[round]` | `0` for draw, `1` for Player 1, `2` for Player 2 |
+
+For example, index `0` stores Round 1, and index `4` stores Round 5. The Previous Scores menu uses `roundWinners` to print the latest match's round-by-round results.
+
+### 7. Variable guide
+
+| Variable | Purpose |
+|---|---|
+| `player1Name`, `player2Name` | Character arrays containing each player's one-word name |
+| `playAgain` | Character used to decide whether to start another match |
+| `player1Choices[5]` | Player 1's choice for each of the five rounds |
+| `player2Choices[5]` | Player 2's choice for each of the five rounds |
+| `roundWinners[5]` | Winner code for each round: `0`, `1`, or `2` |
+| `menuChoice` | Number selected from the main menu |
+| `round` | Current array index and round counter, from `0` to `4` |
+| `choice` | Temporary input variable used while validating a player's move |
+| `player1Score`, `player2Score` | Points for the current match |
+| `drawCount` | Number of drawn rounds in the current match |
+| `matchNumber` | Number of matches started during this program run |
+| `lastPlayer1Score`, `lastPlayer2Score` | Scores saved for the latest completed match |
+| `lastDrawCount` | Number of draws saved for the latest completed match |
+| `hasPreviousMatch` | `0` until a match finishes, then `1` |
+| `i` | Loop counter used to print the five round-history entries |
+| `enterKey` | Temporary character used by `waitForEnter()` |
+
+## Sample output: one complete match
+
+This example uses Moksh and Aanya. Each round-result view appears after both players submit their choices; the Player 1 selection is not printed before the reveal.
 
 ```text
-============================================
-       ROCK PAPER SCISSORS
-============================================
-       __      __
-      /  \    /  \       PLAYER VS COMPUTER
-     |    |  |    |
-      \__/    \__/
-============================================
-Welcome to the Best of 5 challenge!
+Enter Player 1 name (one word, up to 29 characters): Moksh
+Enter Player 2 name (one word, up to 29 characters): Aanya
 
-Enter your name: Asha
-
-Welcome, Asha! Let's play.
-
-============================================
-                  MAIN MENU
-============================================
-1. Start Game
-2. View Rules
-3. View Score
-4. Exit
-============================================
+                     MAIN MENU
+  1. Start Game
+  2. View Rules
+  3. View Previous Scores
+  4. Exit
 Enter your choice: 1
 
---- ROUND 1 OF 5 ---
-1. Rock
-2. Paper
-3. Scissors
+                         ROUND 1
+PLAYER 1: Moksh
+  1. ROCK
+  2. PAPER
+  3. SCISSORS
 Enter your choice: 1
 
-               ROUND RESULT
---------------------------------------------
-Asha chose      : ROCK
-Computer chose : SCISSORS
+                 PASS-AND-PLAY PRIVACY
+Please pass the device to Player 2.
+Press Enter when Player 2 is ready.
 
-RESULT: YOU WON!
-Current score: Asha 1 - Computer 0
---------------------------------------------
+                         ROUND 1
+PLAYER 2: Aanya
+  1. ROCK
+  2. PAPER
+  3. SCISSORS
+Enter your choice: 3
 
-... rounds 2 through 5 ...
+                 ROUND 1 - RESULT
+Moksh chose: ROCK
+Aanya chose: SCISSORS
 
-                 FINAL SCORE
-============================================
-Player   : 3
-Computer : 1
+Result: Moksh wins this round.
+Current score: Moksh 1  -  Aanya 0
 
-YOU WON! Great game!
-============================================
+[Rounds 2–5 follow the same pass-and-play sequence.]
 
-                 ROUND HISTORY
-============================================
-ROUND    PLAYER       COMPUTER     RESULT
---------------------------------------------
-1        ROCK         SCISSORS     You won
-2        PAPER        ROCK         You won
-3        ROCK         ROCK         Draw
-4        SCISSORS     PAPER        You won
-5        PAPER        SCISSORS     Computer won
-============================================
+                    FINAL SCOREBOARD
+Total rounds : 5
+Moksh        : 3
+Aanya        : 1
+Draws        : 1
+------------------------------------------------------------
+MATCH WINNER: Moksh
 
-Do you want to play again?
-1. Yes
-2. No
-Enter your choice:
+Play another five-round match? (y/n): n
 ```
+
+The sample abbreviates rounds 2–5 for readability; the program displays each of those rounds in the same format as Round 1.
+
+## How to explain the project to your professor
+
+You can present it in this order:
+
+1. “This is a two-player, five-round Rock Paper Scissors game written in C.”
+2. “I use `scanf()` for choices and validate them to allow only 1, 2, or 3.”
+3. “Player 1's choice is stored in an array. I clear the visible screen with ANSI sequences printed by `printf()`, then hand the device to Player 2.”
+4. “After Player 2 enters a choice, I compare the two numbers using `if-else` conditions and store the round winner in a history array.”
+5. “A round win adds one point; a draw adds no points. At the end I compare total scores and display the match result.”
+6. “The arrays keep the latest five-round history in memory. This beginner version does not use files, so scores are not saved after exiting.”
+
+Be prepared to mention that terminal clearing only hides text from the active screen. It is not secure against terminal scrollback or logging.
 
 ## Viva questions and answers
 
-1. **Why is `rand()` used?**  
-   It generates a pseudo-random integer that the game uses to choose the computer's move.
+1. **What is the purpose of `stdio.h`?**  
+   It declares standard input/output functions used here, including `printf()` and `scanf()`.
 
-2. **What does `rand() % 3 + 1` do?**  
-   The remainder operation produces 0, 1, or 2; adding 1 maps those values to choices 1, 2, or 3.
+2. **Why are there three history arrays?**  
+   The arrays separately store Player 1's moves, Player 2's moves, and the winner of each round.
 
-3. **What is the purpose of `srand()`?**  
-   It initializes the pseudo-random number generator so the sequence can start from a different seed.
+3. **Why does each history array have five elements?**  
+   A match contains five rounds, so one array position is needed for each round.
 
-4. **Why is `time()` used with `srand()`?**  
-   `time(NULL)` gives the current time, which is used as a seed so runs started at different times usually have different sequences.
+4. **What does an array index represent in this program?**  
+   The index identifies the round: index `0` is Round 1 and index `4` is Round 5.
 
-5. **Why call `srand()` only once?**  
-   Re-seeding repeatedly, especially with time values that have not changed, can repeat or reduce the variety of results.
+5. **How are Rock, Paper, and Scissors represented?**  
+   As integers: `1` for Rock, `2` for Paper, and `3` for Scissors.
 
-6. **How does the program determine who wins a round?**  
-   `findWinner()` first checks for equal choices, then checks the three combinations where the player wins. The remaining unequal combinations are computer wins.
+6. **How does the program reject an invalid move?**  
+   A `do-while` loop asks again while the entered numeric value is less than `1` or greater than `3`.
 
-7. **How are arrays used in the project?**  
-   Three arrays each hold five values: the player's choices, computer's choices, and the result of each round.
+7. **How does the program know that a round is a draw?**  
+   It checks whether both stored choices are equal.
 
-8. **Why are user-defined functions helpful?**  
-   They split the program into named tasks, making it easier to read, explain, test, and maintain.
+8. **How does Player 1 win a round?**  
+   Player 1 wins for Rock against Scissors, Paper against Rock, or Scissors against Paper.
 
-9. **How does the scoring system work?**  
-   A player win increments `playerScore`; a computer win increments `computerScore`; a draw increments neither.
+9. **Why is there an `else` after checking Player 1's winning combinations?**  
+   Once equality and all Player 1 winning combinations are excluded, every remaining valid combination is a Player 2 win.
 
-10. **How do loops control the game?**  
-    A `for` loop runs the five rounds and the history display. `while` loops keep the menu running and repeat input prompts until valid input is entered.
+10. **How is the score calculated?**  
+    The winner's score increases by one. A draw increases the draw counter but neither player's score.
 
-11. **What does `findWinner()` return for a draw?**  
-    It returns `RESULT_DRAW`, whose value is zero.
+11. **How does pass-and-play privacy work?**  
+    The first selection is stored, the visible screen is cleared, and then the device is handed to Player 2. The selections are revealed only after both turns.
 
-12. **Why are constants defined with `#define`?**  
-    Named constants make values such as the number of rounds and choice codes clearer and easier to update.
+12. **Does clearing the terminal guarantee the first move is secret?**  
+    No. It clears the active display only; scrollback, logs, or other system features may retain earlier input.
 
-13. **What does input validation prevent?**  
-    It rejects letters where a number is expected and numbers outside the allowed range, preventing invalid moves or menu options.
+13. **What is the role of the `for` loop?**  
+    It repeats the round process exactly five times and visits each history-array index.
 
-14. **Why is `playerName` declared as a character array?**  
-    C stores strings in arrays of characters. The size of 50 allows up to 49 name characters plus the terminating null character.
+14. **What happens when the match scores are equal?**  
+    The program reports that the overall match is a draw.
 
-15. **What does “Best of 5” mean in this program?**  
-    The game always plays five rounds. The player with more round wins at the end is the overall winner; equal scores mean an overall draw.
-
-## Upload to GitHub and get a public link
-
-1. Sign in to [GitHub](https://github.com/) and create a new repository, for example `rock-paper-scissors-c`. Set its visibility to **Public**. Do not initialize it with another README if you already have this one.
-2. Open a terminal in the folder containing `main.c` and `README.md`, then run:
-
-   ```sh
-   git init
-   git add main.c README.md
-   git commit -m "Add Rock Paper Scissors C game"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/rock-paper-scissors-c.git
-   git push -u origin main
-   ```
-
-3. Replace `YOUR-USERNAME` with your GitHub username. GitHub may ask you to authenticate.
-4. Your public project link will be:
-
-   ```text
-   https://github.com/YOUR-USERNAME/rock-paper-scissors-c
-   ```
-
-The `git add` command includes only the source and README, not a compiled executable.
+15. **Why are scores not available after the program closes?**  
+    They are stored only in variables and arrays in memory. This version does not use file handling.
